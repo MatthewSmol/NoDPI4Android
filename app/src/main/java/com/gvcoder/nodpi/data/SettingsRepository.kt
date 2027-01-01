@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 data class AppSettings(
     val host: String = ProxyConfig.DEFAULT_HOST,
     val port: Int = ProxyConfig.DEFAULT_PORT,
+    val socksPort: Int = ProxyConfig.DEFAULT_SOCKS_PORT,
     val blacklistMode: BlacklistMode = BlacklistMode.STANDARD,
     val domainMatching: DomainMatching = DomainMatching.STRICT,
     val disorder: Boolean = true,
@@ -34,6 +35,7 @@ data class AppSettings(
         return ProxyConfig(
             host = host.ifBlank { ProxyConfig.DEFAULT_HOST },
             port = port,
+            socksPort = socksPort,
             blacklistMode = blacklistMode,
             domainMatching = domainMatching,
             disorder = disorder,
@@ -60,6 +62,7 @@ class SettingsRepository(context: Context) {
             val updated = transform(prefs.toSettings())
             prefs[HOST] = updated.host
             prefs[PORT] = updated.port
+            prefs[SOCKS_PORT] = updated.socksPort
             prefs[BLACKLIST_MODE] = updated.blacklistMode.name
             prefs[DOMAIN_MATCHING] = updated.domainMatching.name
             prefs[DISORDER] = updated.disorder
@@ -79,6 +82,7 @@ class SettingsRepository(context: Context) {
         return AppSettings(
             host = this[HOST] ?: defaults.host,
             port = this[PORT] ?: defaults.port,
+            socksPort = this[SOCKS_PORT] ?: defaults.socksPort,
             blacklistMode = enumValue(this[BLACKLIST_MODE], defaults.blacklistMode),
             domainMatching = enumValue(this[DOMAIN_MATCHING], defaults.domainMatching),
             disorder = this[DISORDER] ?: defaults.disorder,
@@ -99,6 +103,7 @@ class SettingsRepository(context: Context) {
     private companion object {
         val HOST = stringPreferencesKey("host")
         val PORT = intPreferencesKey("port")
+        val SOCKS_PORT = intPreferencesKey("socks_port")
         val BLACKLIST_MODE = stringPreferencesKey("blacklist_mode")
         val DOMAIN_MATCHING = stringPreferencesKey("domain_matching")
         val DISORDER = booleanPreferencesKey("disorder")

@@ -289,8 +289,22 @@ private fun ProxySection(settings: AppSettings, update: ((AppSettings) -> AppSet
     // Text fields keep their own state so that invalid input is not lost while typing
     var host by rememberSaveable { mutableStateOf(settings.host) }
     var port by rememberSaveable { mutableStateOf(settings.port.toString()) }
+    var socksPort by rememberSaveable { mutableStateOf(settings.socksPort.toString()) }
     val portValue = port.toIntOrNull()
-    val portValid = portValue != null && portValue in 1..65535
+    val socksPortValue = socksPort.toIntOrNull()
+    val portInRange = portValue != null && portValue in 1..65535
+    val socksPortInRange = socksPortValue != null && socksPortValue in 1..65535
+    val portsEqual = portInRange && socksPortInRange && portValue == socksPortValue
+    val portError = when {
+        !portInRange -> R.string.settings_port_invalid
+        portsEqual -> R.string.settings_ports_equal
+        else -> null
+    }
+    val socksPortError = when {
+        !socksPortInRange -> R.string.settings_port_invalid
+        portsEqual -> R.string.settings_ports_equal
+        else -> null
+    }
 
     ItemGroup(
         title = stringResource(R.string.settings_proxy),
@@ -314,13 +328,29 @@ private fun ProxySection(settings: AppSettings, update: ((AppSettings) -> AppSet
                         onValueChange = { value ->
                             port = value.filter(Char::isDigit).take(5)
                             val parsed = port.toIntOrNull()
-                            if (parsed != null && parsed in 1..65535) update { it.copy(port = parsed) }
+                            if (parsed != null && parsed in 1..65535 && parsed != socksPort.toIntOrNull()) {
+                                update { it.copy(port = parsed) }
+                            }
                         },
                         label = { Text(stringResource(R.string.settings_port)) },
-                        isError = !portValid,
-                        supportingText = if (portValid) null else {
-                            { Text(stringResource(R.string.settings_port_invalid)) }
+                        isError = portError != null,
+                        supportingText = portError?.let { message -> { Text(stringResource(message)) } },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = socksPort,
+                        onValueChange = { value ->
+                            socksPort = value.filter(Char::isDigit).take(5)
+                            val parsed = socksPort.toIntOrNull()
+                            if (parsed != null && parsed in 1..65535 && parsed != port.toIntOrNull()) {
+                                update { it.copy(socksPort = parsed) }
+                            }
                         },
+                        label = { Text(stringResource(R.string.settings_socks_port)) },
+                        isError = socksPortError != null,
+                        supportingText = socksPortError?.let { message -> { Text(stringResource(message)) } },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),

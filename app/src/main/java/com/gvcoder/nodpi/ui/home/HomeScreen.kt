@@ -72,11 +72,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gvcoder.nodpi.AppGraph
 import com.gvcoder.nodpi.R
 import com.gvcoder.nodpi.core.BlacklistMode
+import com.gvcoder.nodpi.core.ProxyConfig
 import com.gvcoder.nodpi.core.StatsSnapshot
 import com.gvcoder.nodpi.data.AppSettings
 import com.gvcoder.nodpi.service.ProxyController
 import com.gvcoder.nodpi.service.ProxyStatus
 import com.gvcoder.nodpi.service.address
+import com.gvcoder.nodpi.service.socksAddress
 import com.gvcoder.nodpi.ui.components.InfoBanner
 import com.gvcoder.nodpi.ui.components.MorphShape
 import com.gvcoder.nodpi.ui.components.hasPendingChanges
@@ -136,7 +138,7 @@ fun HomeScreen(
             }
 
             val runningConfig = (status as? ProxyStatus.Running)?.config ?: settings.toProxyConfig()
-            AddressCard(runningConfig.address(), runningConfig.host, runningConfig.port)
+            AddressCard(runningConfig)
 
             StatisticsSection(stats)
 
@@ -256,36 +258,62 @@ private fun StatusText(status: ProxyStatus, settings: AppSettings, domainsCount:
 }
 
 @Composable
-private fun AddressCard(address: String, host: String, port: Int) {
-    val context = LocalContext.current
-    val listensEverywhere = host == "0.0.0.0" || host == "::"
-    val lanAddresses = remember(host, port) { if (listensEverywhere) localIpv4Addresses().map { "$it:$port" } else emptyList() }
+private fun AddressCard(config: ProxyConfig) {
+    val listensEverywhere = config.host == "0.0.0.0" || config.host == "::"
+    val lanIps = remember(config.host) { if (listensEverywhere) localIpv4Addresses() else emptyList() }
+    val httpAddress = config.address()
+    val socksAddress = config.socksAddress()
 
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 16.dp)) {
-            Column(Modifier.weight(1f)) {
+        Column(modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp, bottom = 16.dp)) {
+            Text(
+                stringResource(R.string.proxy_address),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            AddressRow(
+                label = stringResource(R.string.proxy_http),
+                address = httpAddress,
+                lanAddresses = lanIps.map { "$it:${config.port}" },
+                copyText = if (listensEverywhere) "127.0.0.1:${config.port}" else httpAddress,
+            )
+            Spacer(Modifier.height(12.dp))
+            AddressRow(
+                label = stringResource(R.string.proxy_socks5),
+                address = socksAddress,
+                lanAddresses = lanIps.map { "$it:${config.socksPort}" },
+                copyText = if (listensEverywhere) "127.0.0.1:${config.socksPort}" else socksAddress,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddressRow(label: String, address: String, lanAddresses: List<String>, copyText: String) {
+    val context = LocalContext.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(address, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
+            if (lanAddresses.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    stringResource(R.string.proxy_address),
-                    style = MaterialTheme.typography.labelLarge,
+                    stringResource(R.string.proxy_lan_addresses, lanAddresses.joinToString(", ")),
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(address, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Monospace)
-                if (lanAddresses.isNotEmpty()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        stringResource(R.string.proxy_lan_addresses, lanAddresses.joinToString(", ")),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
-            IconButton(onClick = { copyToClipboard(context, if (listensEverywhere) "127.0.0.1:$port" else address) }) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.action_copy))
-            }
+        }
+        IconButton(onClick = { copyToClipboard(context, copyText) }) {
+            Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.action_copy))
         }
     }
 }

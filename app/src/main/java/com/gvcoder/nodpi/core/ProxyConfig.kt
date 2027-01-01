@@ -25,6 +25,7 @@ enum class DomainMatching {
 data class ProxyConfig(
     val host: String = DEFAULT_HOST,
     val port: Int = DEFAULT_PORT,
+    val socksPort: Int = DEFAULT_SOCKS_PORT,
     val blacklistMode: BlacklistMode = BlacklistMode.STANDARD,
     val domainMatching: DomainMatching = DomainMatching.STRICT,
     val disorder: Boolean = true,
@@ -36,5 +37,6 @@ data class ProxyConfig(
     companion object {
         const val DEFAULT_HOST = "127.0.0.1"
         const val DEFAULT_PORT = 8881
+        const val DEFAULT_SOCKS_PORT = 9050
     }
 }

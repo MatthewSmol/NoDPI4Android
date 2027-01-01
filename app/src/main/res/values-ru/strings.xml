@@ -27,7 +27,7 @@
     <string name="notification_channel">Прокси-сервер</string>
     <string name="notification_channel_description">Показывается, пока работает прокси-сервер NoDPI</string>
     <string name="notification_starting">NoDPI запускается…</string>
-    <string name="notification_running">NoDPI работает на %1$s</string>
+    <string name="notification_running">NoDPI работает: HTTP %1$s · SOCKS5 %2$s</string>
     <string name="notification_stats">↓ %1$s  ↑ %2$s  ·  разблокировано: %3$d</string>
 
     <!-- Status -->
@@ -41,11 +41,14 @@
     <string name="status_stopped_hint">Нажмите на кнопку, чтобы запустить прокси</string>
     <string name="status_stopped_hint_disorder">Нажмите на кнопку, чтобы запустить прокси. Фрагментация с disorder включена</string>
     <string name="error_address_in_use">Не удалось запустить прокси на %1$s: порт уже занят</string>
+    <string name="error_ports_equal">Порты HTTP и SOCKS5 должны различаться</string>
     <string name="error_start_failed">Не удалось запустить прокси: %1$s</string>
     <string name="pending_changes">Настройки изменились. Перезапустите прокси, чтобы применить их</string>
 
     <!-- Home -->
-    <string name="proxy_address">Адрес прокси</string>
+    <string name="proxy_address">Адреса прокси</string>
+    <string name="proxy_http">HTTP</string>
+    <string name="proxy_socks5">SOCKS5</string>
     <string name="proxy_lan_addresses">С других устройств: %1$s</string>
     <string name="statistics">Статистика</string>
     <string name="stat_total">Соединения</string>
@@ -56,7 +59,7 @@
     <string name="traffic_upload">Отдача</string>
     <string name="traffic_average">в среднем %1$s</string>
     <string name="howto_title">Как пользоваться</string>
-    <string name="howto_body">NoDPI запускает на устройстве HTTP(S)-прокси-сервер. Трафик, идущий через него, разблокируется: ClientHello заблокированных доменов фрагментируется вокруг SNI и отправляется с disorder.\n\n1. Запустите прокси.\n2. Откройте настройки Wi-Fi, измените свою сеть, выберите прокси «Вручную» и укажите хост и порт, показанные выше.\n3. Или задайте прокси только в приложении или браузере, которые поддерживают HTTP-прокси.\n\nПрокси не меняет ваш IP-адрес и не шифрует трафик.</string>
+    <string name="howto_body">NoDPI запускает на устройстве HTTP- и SOCKS5-прокси. Трафик, идущий через любой из них, разблокируется: ClientHello заблокированных доменов фрагментируется вокруг SNI и отправляется с disorder.\n\n1. Запустите прокси.\n2. Для HTTP откройте настройки Wi-Fi, измените свою сеть, выберите прокси «Вручную» и укажите HTTP-хост и порт, показанные выше. Или задайте HTTP-прокси только в приложении или браузере, которые его поддерживают.\n3. Для SOCKS5 укажите SOCKS5-хост и порт, показанные выше, в приложении, которое поддерживает SOCKS5.\n\nЕсли включена аутентификация, используйте одни и те же имя пользователя и пароль для обоих протоколов. Прокси не меняет ваш IP-адрес и не шифрует трафик.</string>
     <string name="howto_open_wifi">Открыть настройки Wi-Fi</string>
 
     <!-- Blacklist -->
@@ -107,10 +110,12 @@
     <!-- Settings -->
     <string name="settings_proxy">Прокси-сервер</string>
     <string name="settings_host">Хост</string>
-    <string name="settings_port">Порт</string>
+    <string name="settings_port">HTTP-порт</string>
+    <string name="settings_socks_port">Порт SOCKS5</string>
     <string name="settings_port_invalid">Порт должен быть от 1 до 65535</string>
+    <string name="settings_ports_equal">Порты HTTP и SOCKS5 должны различаться</string>
     <string name="settings_lan">Доступ из локальной сети</string>
-    <string name="settings_lan_desc">Слушать 0.0.0.0, чтобы прокси могли использовать другие устройства (например, через точку доступа)</string>
+    <string name="settings_lan_desc">Слушать 0.0.0.0, чтобы другие устройства (например, через точку доступа) могли использовать HTTP- и SOCKS5-прокси</string>
     <string name="settings_unblocking">Разблокировка</string>
     <string name="settings_mode">Какие домены разблокировать</string>
     <string name="settings_mode_standard">Список</string>
@@ -128,7 +133,7 @@
     <string name="settings_disorder_desc">Отправлять первый фрагмент с TTL 1, чтобы DPI видел фрагменты не по порядку. Отключите, если сайты перестали открываться</string>
     <string name="settings_auth">Аутентификация</string>
     <string name="settings_auth_enabled">Требовать пароль</string>
-    <string name="settings_auth_desc">Basic-аутентификация прокси, полезна при доступе из локальной сети</string>
+    <string name="settings_auth_desc">Имя пользователя и пароль для HTTP- и SOCKS5-прокси, полезны при доступе из локальной сети</string>
     <string name="settings_auth_username">Имя пользователя</string>
     <string name="settings_auth_password">Пароль</string>
     <string name="settings_system">Система</string>

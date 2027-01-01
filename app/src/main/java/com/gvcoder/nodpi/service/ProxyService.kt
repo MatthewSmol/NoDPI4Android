@@ -16,6 +16,7 @@ import com.gvcoder.nodpi.core.BlacklistMode
 import com.gvcoder.nodpi.core.DomainBlacklist
 import com.gvcoder.nodpi.core.ProxyConfig
 import com.gvcoder.nodpi.core.ProxyServer
+import com.gvcoder.nodpi.core.ProxyStartException
 import com.gvcoder.nodpi.core.ProxyStats
 import com.gvcoder.nodpi.core.StatsSnapshot
 import com.gvcoder.nodpi.data.AppLocale
@@ -28,7 +29,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.net.BindException
 
 /** Foreground service that owns the running [ProxyServer] */
 class ProxyService : Service() {
@@ -39,6 +39,10 @@ class ProxyService : Service() {
 
     private var server: ProxyServer? = null
     private var statsJob: Job? = null
+    private val serverLock = Any()
+
+    @Volatile
+    private var destroyed = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -73,9 +77,9 @@ class ProxyService : Service() {
     }
 
     override fun onDestroy() {
-        server?.stop()
-        server = null
+        destroyed = true
         scope.cancel()
+        stopProxy()
         if (ProxyController.status.value !is ProxyStatus.Failed) {
             ProxyController.setStatus(ProxyStatus.Stopped)
         }
@@ -85,7 +89,12 @@ class ProxyService : Service() {
     /** Puts the service into the foreground; false if the system refused */
     private fun promote(): Boolean {
         val running = ProxyController.status.value as? ProxyStatus.Running
-        val notification = ProxyNotifications.build(this, running?.config?.address(), null)
+        val notification = ProxyNotifications.build(
+            this,
+            running?.config?.address(),
+            running?.config?.socksAddress(),
+            null,
+        )
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         } else {
@@ -121,22 +130,38 @@ class ProxyService : Service() {
         val proxy = ProxyServer(config, blacklist, stats, ProxyController.log)
         try {
             proxy.start()
-        } catch (e: Exception) {
-            val message = if (e is BindException) {
-                getString(R.string.error_address_in_use, config.address())
+        } catch (e: ProxyStartException) {
+            val message = if (e.portConflict) {
+                getString(R.string.error_ports_equal)
             } else {
-                getString(R.string.error_start_failed, e.message ?: e.javaClass.simpleName)
+                getString(R.string.error_address_in_use, e.address)
             }
+            shutdown(ProxyStatus.Failed(message))
+            return
+        } catch (e: Exception) {
+            val message = getString(R.string.error_start_failed, e.message ?: e.javaClass.simpleName)
             shutdown(ProxyStatus.Failed(message))
             return
         }
 
-        server = proxy
-        ProxyController.setStats(StatsSnapshot())
-        ProxyController.setStatus(ProxyStatus.Running(config, revision))
+        val published = synchronized(serverLock) {
+            if (destroyed || server != null) {
+                false
+            } else {
+                server = proxy
+                ProxyController.setStats(StatsSnapshot())
+                ProxyController.setStatus(ProxyStatus.Running(config, revision))
+                true
+            }
+        }
+        if (!published) {
+            proxy.stop()
+            return
+        }
 
         val address = config.address()
-        ProxyNotifications.update(this, ProxyNotifications.build(this, address, null))
+        val socksAddress = config.socksAddress()
+        ProxyNotifications.update(this, ProxyNotifications.build(this, address, socksAddress, null))
         statsJob = scope.launch(Dispatchers.Default) {
             var ticks = 0
             while (isActive) {
@@ -144,7 +169,10 @@ class ProxyService : Service() {
                 val snapshot = stats.tick()
                 ProxyController.setStats(snapshot)
                 if (++ticks % NOTIFICATION_UPDATE_TICKS == 0) {
-                    ProxyNotifications.update(this@ProxyService, ProxyNotifications.build(this@ProxyService, address, snapshot))
+                    ProxyNotifications.update(
+                        this@ProxyService,
+                        ProxyNotifications.build(this@ProxyService, address, socksAddress, snapshot),
+                    )
                 }
             }
         }
@@ -153,8 +181,12 @@ class ProxyService : Service() {
     private fun stopProxy() {
         statsJob?.cancel()
         statsJob = null
-        server?.stop()
-        server = null
+        val proxy = synchronized(serverLock) {
+            val current = server
+            server = null
+            current
+        }
+        proxy?.stop()
     }
 
     private suspend fun shutdown(status: ProxyStatus.Failed?) {
@@ -179,3 +211,5 @@ class ProxyService : Service() {
 }
 
 fun ProxyConfig.address(): String = if (host.contains(':')) "[$host]:$port" else "$host:$port"
+
+fun ProxyConfig.socksAddress(): String = if (host.contains(':')) "[$host]:$socksPort" else "$host:$socksPort"

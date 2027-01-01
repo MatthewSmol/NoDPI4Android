@@ -22,8 +22,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // major * 1_000_000 + minor * 10_000 + patch * 100; must stay above the buildozer builds (2.0-beta was 1024200)
-        versionCode = 2_000_000
-        versionName = "2.0"
+        versionCode = 2_010_000
+        versionName = "2.1"
     }
 
     signingConfigs {

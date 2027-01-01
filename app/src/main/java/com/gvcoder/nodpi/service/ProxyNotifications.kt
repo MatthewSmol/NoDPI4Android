@@ -30,7 +30,7 @@ object ProxyNotifications {
         NotificationManagerCompat.from(context).createNotificationChannel(channel)
     }
 
-    fun build(context: Context, address: String?, stats: StatsSnapshot?): Notification {
+    fun build(context: Context, httpAddress: String?, socksAddress: String?, stats: StatsSnapshot?): Notification {
         val open = PendingIntent.getActivity(
             context,
             0,
@@ -44,10 +44,10 @@ object ProxyNotifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        val title = if (address == null) {
+        val title = if (httpAddress == null || socksAddress == null) {
             context.getString(R.string.notification_starting)
         } else {
-            context.getString(R.string.notification_running, address)
+            context.getString(R.string.notification_running, httpAddress, socksAddress)
         }
         val text = stats?.let {
             context.getString(

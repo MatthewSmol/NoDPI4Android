@@ -34,7 +34,7 @@
     <string name="notification_channel">Proxy server</string>
     <string name="notification_channel_description">Shown while the NoDPI proxy server is running</string>
     <string name="notification_starting">NoDPI is starting…</string>
-    <string name="notification_running">NoDPI is running on %1$s</string>
+    <string name="notification_running">NoDPI is running: HTTP %1$s · SOCKS5 %2$s</string>
     <string name="notification_stats">↓ %1$s  ↑ %2$s  ·  unblocked: %3$d</string>
 
     <!-- Status -->
@@ -48,11 +48,14 @@
     <string name="status_stopped_hint">Tap the button to start the proxy</string>
     <string name="status_stopped_hint_disorder">Tap the button to start the proxy. Fragmentation with disorder is enabled</string>
     <string name="error_address_in_use">Failed to start the proxy on %1$s: the port is already in use</string>
+    <string name="error_ports_equal">HTTP and SOCKS5 ports must be different</string>
     <string name="error_start_failed">Failed to start the proxy: %1$s</string>
     <string name="pending_changes">Settings have changed. Restart the proxy to apply them</string>
 
     <!-- Home -->
-    <string name="proxy_address">Proxy address</string>
+    <string name="proxy_address">Proxy addresses</string>
+    <string name="proxy_http">HTTP</string>
+    <string name="proxy_socks5">SOCKS5</string>
     <string name="proxy_lan_addresses">From other devices: %1$s</string>
     <string name="statistics">Statistics</string>
     <string name="stat_total">Connections</string>
@@ -63,7 +66,7 @@
     <string name="traffic_upload">Upload</string>
     <string name="traffic_average">avg %1$s</string>
     <string name="howto_title">How to use</string>
-    <string name="howto_body">NoDPI runs an HTTP(S) proxy server on your device. Traffic sent through it is unblocked: the ClientHello of blocked domains is fragmented around SNI and sent with disorder.\n\n1. Start the proxy.\n2. Open Wi-Fi settings, edit your network, set Proxy to Manual and enter the host and port shown above.\n3. Alternatively, set the proxy only in an app or browser that supports HTTP proxies.\n\nThe proxy does not change your IP address and does not encrypt traffic.</string>
+    <string name="howto_body">NoDPI runs HTTP and SOCKS5 proxies on your device. Traffic sent through either is unblocked: the ClientHello of blocked domains is fragmented around SNI and sent with disorder.\n\n1. Start the proxy.\n2. For HTTP, open Wi-Fi settings, edit your network, set Proxy to Manual and enter the HTTP host and port shown above. Alternatively, set the HTTP proxy only in an app or browser that supports it.\n3. For SOCKS5, enter the SOCKS5 host and port shown above in an app that supports SOCKS5.\n\nIf authentication is enabled, use the same username and password for both protocols. The proxy does not change your IP address and does not encrypt traffic.</string>
     <string name="howto_open_wifi">Open Wi-Fi settings</string>
 
     <!-- Blacklist -->
@@ -110,10 +113,12 @@
     <!-- Settings -->
     <string name="settings_proxy">Proxy server</string>
     <string name="settings_host">Host</string>
-    <string name="settings_port">Port</string>
+    <string name="settings_port">HTTP port</string>
+    <string name="settings_socks_port">SOCKS5 port</string>
     <string name="settings_port_invalid">Port must be between 1 and 65535</string>
+    <string name="settings_ports_equal">HTTP and SOCKS5 ports must be different</string>
     <string name="settings_lan">Local network access</string>
-    <string name="settings_lan_desc">Listen on 0.0.0.0 so other devices (for example, via hotspot) can use the proxy</string>
+    <string name="settings_lan_desc">Listen on 0.0.0.0 so other devices (for example, via hotspot) can use both the HTTP and SOCKS5 proxy</string>
     <string name="settings_unblocking">Unblocking</string>
     <string name="settings_mode">Domains to unblock</string>
     <string name="settings_mode_standard">Blacklist</string>
@@ -131,7 +136,7 @@
     <string name="settings_disorder_desc">Send the first fragment with TTL 1 so that DPI sees fragments out of order. Turn off if sites stop opening</string>
     <string name="settings_auth">Authentication</string>
     <string name="settings_auth_enabled">Require password</string>
-    <string name="settings_auth_desc">Basic proxy authentication, useful with local network access</string>
+    <string name="settings_auth_desc">Username and password for the HTTP and SOCKS5 proxies, useful with local network access</string>
     <string name="settings_auth_username">Username</string>
     <string name="settings_auth_password">Password</string>
     <string name="settings_system">System</string>
